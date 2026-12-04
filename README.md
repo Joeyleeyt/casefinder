@@ -63,6 +63,29 @@ npm run db:timing             # how long each table takes to read
 
 The app asks for a **name and the team passcode** (`APP_PASSCODE` in `.env`, or in the host's settings). Without a valid session, pages redirect to `/login` and API routes answer 401 (`src/proxy.ts`); reviewer actions and the CSV export check the session themselves too. The session is a signed cookie for 30 days; changing the passcode signs everyone out. The name is recorded as the actor in the audit log. If `APP_PASSCODE` is not set, nobody can sign in. This is a stand-in for Supabase Auth (per-person accounts).
 
+## Scheduled jobs (Vercel cron)
+
+`vercel.json` schedules three routes, in **Amsterdam time**. Vercel runs crons on the production deployment only.
+
+| Route | When (Amsterdam) | What it does |
+|---|---|---|
+| `/api/cron/collect` | Daily 06:00 | The daily pipeline: search, feeds, AI, merge, hooks |
+| `/api/cron/recheck` | Monday 07:00 | Weekly re-check of every Watchlist case |
+| `/api/cron/digest` | Monday 08:00 | Telegram digest of new Ready cases |
+
+Vercel cron only knows UTC, and Amsterdam is UTC+1 in winter and UTC+2 in summer. So each job is listed
+twice in `vercel.json`, at both UTC hours, with `?hour=6` (the Amsterdam hour it should run). The call whose
+Amsterdam hour does not match answers 200 and does nothing, so exactly one runs, all year. To move a job,
+change the `?hour=` value and both UTC hours (Amsterdam hour − 1 and − 2). Calls without `?hour` (e.g.
+`npm run cron`) always run.
+
+- Each route answers 401 unless the request carries `Authorization: Bearer <CRON_SECRET>`, which Vercel sends when `CRON_SECRET` is set in the project's environment variables. The sign-in proxy does not cover `/api/cron/`.
+- Same caps as a manual run (`config/ai.json`): `default_limit` items to AI, `serper_max_calls_per_run` or `recheck_max_serper_calls` searches. A run stops sending new items to AI after `cron_time_budget_seconds`, so it ends inside Vercel's 800-second limit (Pro plan); items not reached are left for a later run.
+- The spec's separate "process" job existed to hand items to the Batches API, which the AI gateway does not offer, so `collect` does both.
+- Each run writes `job_started` / `job_finished` audit entries. They act as a lock (a second call while one runs is skipped) and skip a duplicate call soon after a successful run (6 hours for collect, 3 days for the weekly jobs).
+- A failed run (an error, or the AI unavailable, e.g. no credit left) posts a short alert to the team's Telegram chat.
+- `npm run cron -- collect|recheck|digest [--dry] [--limit 10] [--url …]` calls a route the way Vercel does, to test it locally (`npm run dev`) or run it by hand. `--dry`: no AI calls and nothing saved (collect/recheck still use Serper searches); the digest is built but not sent.
+
 ## Other commands
 
 | Command | What it does |
@@ -108,14 +131,14 @@ Pipeline log page shows them per run.
 | File | Holds |
 |---|---|
 | `config/scoring.json`, `config/states.json` | Weights, thresholds (Ready/Watchlist cut-offs and the digest cut-off), active states |
-| `config/ai.json` | Models, effort, max tokens, gateway features, prices, Serper call cap, concurrency |
+| `config/ai.json` | Models, effort, max tokens, gateway features, prices, Serper call cap, concurrency, the scheduled run's time budget |
 | `config/queries.json` | Serper queries (× each active state): `serper_broad` (run first, volume) and `serper_precise` |
 | `config/agencies.json` | Prosecutor and police/sheriff press-release feeds; `_no_feed` lists offices checked without a usable feed |
 | `config/review.json` | Reject reasons and the second-pass checklist |
 
 ## Not built yet (phase 2+)
 
-Per-person login (Supabase Auth; a shared passcode is used for now), Vercel hosting and cron jobs (the digest runs by hand until then), CourtListener, the YouTube coverage check,
+Per-person login (Supabase Auth; a shared passcode is used for now), the Vercel deployment itself (the cron routes are built; they run once deployed), CourtListener, the YouTube coverage check,
 Firecrawl, and Message Batches (OpenLux does not offer the Batches endpoint).
 
 The full spec is in `../case-finder-build-prompt.md`.

@@ -88,15 +88,25 @@ function redactJuvenile(item: Item): Item {
   return { ...item, url: redactedUrl(item.url), title: "Juvenile case (title removed)", excerpt: "[Removed: mentions a juvenile]" };
 }
 
-const NO_ERRORS: AiErrorKinds = { isNeedsReview: () => false, isUnavailable: () => false };
+export const TIME_LIMIT_REASON = "Run time limit reached: left for the next run";
+
+const NO_ERRORS: AiErrorKinds ={ isNeedsReview: () => false, isUnavailable: () => false };
 
 /** Stage 1: prefilter, relevance, extraction and quote checks. Does not change the store. */
 export async function analyzeItems(
   store: Pick<Store, "items">,
   incoming: PipelineInput[],
   ai: { relevance: RelevanceFilter; extract: Extractor },
-  opts: { concurrency?: number; errors?: AiErrorKinds; onDone?: (a: Analyzed, done: number, total: number) => void } = {},
+  opts: {
+    concurrency?: number;
+    errors?: AiErrorKinds;
+    onDone?: (a: Analyzed, done: number, total: number) => void;
+    /** Epoch ms. Items not started by then are not sent to AI (ai_error: not saved, picked up by a later run). */
+    deadline?: number;
+    now?: () => number;
+  } = {},
 ): Promise<Analyzed[]> {
+  const now = opts.now ?? Date.now;
   const errors = opts.errors ?? NO_ERRORS;
   const seen = new Set(store.items.flatMap((i) => [i.url, i.id]));
   const todo = incoming.filter((x) => !seen.has(x.item.url) && !seen.has(x.item.id)); // already collected
@@ -109,6 +119,7 @@ export async function analyzeItems(
     if (!prefilter(input.text).pass) return done({ kind: "dropped_prefilter" });
     if (input.text_unavailable) return done({ kind: "text_unavailable", reason: input.text_unavailable });
     if (stopped) return done({ kind: "ai_error", reason: `AI unavailable: ${stopped}` });
+    if (opts.deadline !== undefined && now() >= opts.deadline) return done({ kind: "ai_error", reason: TIME_LIMIT_REASON });
 
     try {
       const rel = await ai.relevance(item, input.text);

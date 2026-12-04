@@ -24,6 +24,7 @@
     "check-feeds": "tsx scripts/check-feeds.ts",
     "check-rules": "tsx --env-file-if-exists=.env scripts/check-rules.ts",
     "digest": "tsx --env-file-if-exists=.env scripts/digest.ts",
+    "cron": "tsx --env-file-if-exists=.env scripts/cron.ts",
     "test": "tsx --test \"tests/**/*.test.ts\""
   },
   "dependencies": {

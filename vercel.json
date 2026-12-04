@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    { "path": "/api/cron/collect?hour=6", "schedule": "0 4 * * *" },
+    { "path": "/api/cron/collect?hour=6", "schedule": "0 5 * * *" },
+    { "path": "/api/cron/recheck?hour=7", "schedule": "0 5 * * 1" },
+    { "path": "/api/cron/recheck?hour=7", "schedule": "0 6 * * 1" },
+    { "path": "/api/cron/digest?hour=8", "schedule": "0 6 * * 1" },
+    { "path": "/api/cron/digest?hour=8", "schedule": "0 7 * * 1" }
+  ]
+}

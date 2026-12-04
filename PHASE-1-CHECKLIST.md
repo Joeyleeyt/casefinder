@@ -147,7 +147,7 @@ Target: **at least 90% agreement** between the AI and a person on these fields:
 
 ## 6. Final checks
 
-- [x] `npm test`, `npm run lint`, `npx tsc --noEmit` and `npm run build` all pass. (108 tests, 2026-12-04)
+- [x] `npm test`, `npm run lint`, `npx tsc --noEmit` and `npm run build` all pass. (113 tests, 2026-12-04)
 - [x] `README.md` lists the new commands: `--since`, `check-evidence`, `make-label-sheet`, `score-labels`.
 - [x] The total spend for this checklist is reported: AI **$0.84**, Serper searches **378** (see the spend log).
 

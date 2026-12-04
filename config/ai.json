@@ -23,6 +23,7 @@
   "backfill_max_pages": 3,
   "recheck_max_serper_calls": 100,
   "recheck_since_days": 31,
+  "cron_time_budget_seconds": 540,
   "fetch_concurrency": 6,
   "relevance_max_chars": 12000,
   "extract_max_chars": 100000,

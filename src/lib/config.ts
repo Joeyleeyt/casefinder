@@ -94,6 +94,11 @@ const AiConfig = z.object({
   /** Weekly re-check: max Serper searches (one per Watchlist case) and how far back to look. */
   recheck_max_serper_calls: z.number().int().min(0),
   recheck_since_days: z.number().int().min(1).max(365),
+  /**
+   * Scheduled runs (Vercel cron): no new item goes to AI after this many seconds, so the run ends inside
+   * the 800-second function limit. Items not reached are left for a later run.
+   */
+  cron_time_budget_seconds: z.number().int().min(60).max(780),
   fetch_concurrency: z.number().int().min(1).max(20),
   relevance_max_chars: z.number().int().min(1000),
   extract_max_chars: z.number().int().min(1000),

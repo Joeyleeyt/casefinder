@@ -45,7 +45,7 @@ async function CaseListBody({ list, searchParams }: { list: ListName; searchPara
     return (
       <EmptyState
         title="No cases yet."
-        body={<>Run <code className="rounded bg-stone-100 px-1 py-0.5 text-stone-700">npm run pipeline</code> to collect.</>}
+        body="The collection runs every morning. New cases show up here after it."
       />
     );
   }

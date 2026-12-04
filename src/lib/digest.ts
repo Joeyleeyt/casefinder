@@ -40,8 +40,9 @@ export function digestCases(cases: EvaluatedCase[], auditLog: AuditEntry[], minS
     .sort((a, b) => b.score - a.score || a.record.id.localeCompare(b.record.id));
 }
 
+// Amsterdam, like the schedules (the server itself runs on UTC).
 const shortDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
+  new Date(iso).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Amsterdam" });
 
 /** The digest as Telegram HTML. */
 export function digestHtml(cases: EvaluatedCase[], opts: { appUrl: string; minScore: number; since: string | null }): string {
