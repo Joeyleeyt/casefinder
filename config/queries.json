@@ -1,0 +1,22 @@
+{
+  "_note": "Serper queries, each combined with every active state in states.json. Broad queries run first (volume); precise queries find the best-fitting cases. The per-run call cap in ai.json applies across both lists.",
+  "serper_broad": [
+    "\"sentenced to life\" murder",
+    "\"convicted of murder\"",
+    "\"found guilty\" murder",
+    "\"pleaded guilty\" murder",
+    "\"charged with murder\"",
+    "\"second-degree murder\" sentenced",
+    "\"first-degree murder\" sentenced",
+    "murder trial verdict"
+  ],
+  "serper_precise": [
+    "sentenced murder husband \"told detectives\" intruder",
+    "sentenced murder wife \"life insurance\" \"told detectives\"",
+    "\"jurors watched\" interview murder trial",
+    "\"interrogation video\" played trial murder guilty",
+    "\"charged as an adult\" murder \"interview with detectives\" sentenced",
+    "\"surveillance video\" \"initially denied\" murder sentenced",
+    "\"reported him missing\" charged murder wife"
+  ]
+}

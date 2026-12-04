@@ -1,0 +1,22 @@
+{
+  "reject_reasons": [
+    "Not a homicide",
+    "No interview / asked for lawyer",
+    "Confessed right away",
+    "Juvenile case",
+    "Already covered on YouTube",
+    "Too old",
+    "Wrong match / duplicate",
+    "Weak story",
+    "Other"
+  ],
+  "second_pass": [
+    { "key": "interview_exists", "label": "A recorded suspect interview exists", "required": true },
+    { "key": "runtime_ok", "label": "Interview is 30+ minutes, with enough footage for a 45-minute video", "required": true },
+    { "key": "suspect_talks_and_denies", "label": "The suspect talks and denies on tape", "required": true },
+    { "key": "accused_on_camera", "label": "The person on camera is the accused, not only a witness or relative", "required": false },
+    { "key": "story_collapses", "label": "There is a visible moment where the story collapses", "required": false },
+    { "key": "family_learns_truth", "label": "A family member is on tape learning the truth", "required": false },
+    { "key": "other_recordings", "label": "Other recordings are included (bodycam, 911 audio, CCTV)", "required": false }
+  ]
+}

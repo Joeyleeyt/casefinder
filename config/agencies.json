@@ -1,0 +1,154 @@
+{
+  "_note": "To be completed by the team. Prosecutor feeds seeded 2026-12-02; police/sheriff feeds added 2026-12-04. Every feed was checked with `npm run check-feeds` (HTTP 200, valid RSS, robots.txt allows, items in the last 60 days). City-wide news feeds are included where the police department has no feed of its own: the keyword prefilter drops the non-crime items before any AI call. Offices without a usable feed are listed in _no_feed; RSS.app can cover them later (feed_kind \"rss_app\").",
+  "max_age_days": 14,
+  "agencies": [
+    {
+      "name": "Office of the State Attorney, 9th Judicial Circuit (Orange/Osceola, Orlando)",
+      "state": "FL",
+      "type": "prosecutor",
+      "homepage": "https://sao9.net/",
+      "feed_url": "https://sao9.net/category/press-release/feed/",
+      "feed_kind": "rss"
+    },
+    {
+      "name": "Office of the Miami-Dade State Attorney (11th Judicial Circuit)",
+      "state": "FL",
+      "type": "prosecutor",
+      "homepage": "https://miamisao.com/",
+      "feed_url": "https://miamisao.com/feed/?post_type=press-release",
+      "feed_kind": "rss"
+    },
+    {
+      "name": "Office of the Broward State Attorney (17th Judicial Circuit)",
+      "state": "FL",
+      "type": "prosecutor",
+      "homepage": "https://browardsao.com/",
+      "feed_url": "https://browardsao.com/feed/",
+      "feed_kind": "rss"
+    },
+    {
+      "name": "Travis County District Attorney",
+      "state": "TX",
+      "type": "prosecutor",
+      "homepage": "https://districtattorney.traviscountytx.gov/",
+      "feed_url": "https://districtattorney.traviscountytx.gov/feed/",
+      "feed_kind": "rss"
+    },
+    {
+      "name": "Cuyahoga County Prosecutor's Office",
+      "state": "OH",
+      "type": "prosecutor",
+      "homepage": "https://www.ccprosecutor.us/",
+      "feed_url": "https://www.ccprosecutor.us/feed/",
+      "feed_kind": "rss"
+    },
+    {
+      "name": "Hamilton County Prosecuting Attorney (Cincinnati)",
+      "state": "OH",
+      "type": "prosecutor",
+      "homepage": "https://www.hcpros.org/",
+      "feed_url": "https://www.hcpros.org/feed/rss2",
+      "feed_kind": "rss"
+    },
+    {
+      "name": "Seattle Police Department (SPD Blotter)",
+      "state": "WA",
+      "type": "police",
+      "homepage": "https://spdblotter.seattle.gov/",
+      "feed_url": "https://spdblotter.seattle.gov/feed/",
+      "feed_kind": "rss"
+    },
+    {
+      "name": "Vancouver (WA) Police Department",
+      "state": "WA",
+      "type": "police",
+      "homepage": "https://www.cityofvancouver.us/",
+      "feed_url": "https://www.cityofvancouver.us/tag/vancouver-police/feed/",
+      "feed_kind": "rss"
+    },
+    {
+      "name": "City of Tacoma news (incl. Tacoma Police releases)",
+      "state": "WA",
+      "type": "police",
+      "homepage": "https://tacoma.gov/",
+      "feed_url": "https://tacoma.gov/feed/",
+      "feed_kind": "rss"
+    },
+    {
+      "name": "Dallas Police Department (DPD Beat)",
+      "state": "TX",
+      "type": "police",
+      "homepage": "https://dpdbeat.com/",
+      "feed_url": "https://dpdbeat.com/feed/",
+      "feed_kind": "rss"
+    },
+    {
+      "name": "City of Austin news (incl. Austin Police releases)",
+      "state": "TX",
+      "type": "police",
+      "homepage": "https://www.austintexas.gov/police",
+      "feed_url": "https://www.austintexas.gov/site/news/rss.xml",
+      "feed_kind": "rss"
+    },
+    {
+      "name": "City of Tampa news (incl. Tampa Police releases)",
+      "state": "FL",
+      "type": "police",
+      "homepage": "https://www.tampa.gov/police",
+      "feed_url": "https://www.tampa.gov/news/feed",
+      "feed_kind": "rss"
+    },
+    {
+      "name": "Orange County (FL) Sheriff's Office",
+      "state": "FL",
+      "type": "sheriff",
+      "homepage": "https://www.ocso.com/",
+      "feed_url": "https://www.ocso.com/feed/",
+      "feed_kind": "rss"
+    },
+    {
+      "name": "City of Cleveland news (incl. Cleveland Police releases)",
+      "state": "OH",
+      "type": "police",
+      "homepage": "https://www.clevelandohio.gov/",
+      "feed_url": "https://www.clevelandohio.gov/rss.xml",
+      "feed_kind": "rss"
+    }
+  ],
+  "_no_feed": [
+    "FL Office of the State Attorney, 15th Judicial Circuit (Palm Beach): /feed/ -> HTTP 403 (nginx/Cloudflare block for this User-Agent)",
+    "FL Office of the State Attorney, 13th Judicial Circuit (Hillsborough): sao13th.com/feed/ redirects to hillsboroughsao.gov/feed/ -> HTTP 403 for this User-Agent",
+    "FL Office of the State Attorney, 4th Judicial Circuit (Jacksonville): /feed/ -> HTTP 404 (not WordPress)",
+    "FL Office of the State Attorney, 18th Judicial Circuit: /feed/ -> 200 but only 2 items, newest Oct 2025 (effectively dormant)",
+    "FL Office of the State Attorney, 20th Judicial Circuit: /feed/ -> 200 but 1 item from Sep 2022 (dormant)",
+    "FL Office of the State Attorney, 6th Judicial Circuit: sao6.org redirects to flsa6.gov homepage which advertises https://www.flsa6.gov/feed/ - NOT fetched (budget); good candidate to check next",
+    "TX Harris County District Attorney: homepage and /feed/ -> HTTP 403 for this User-Agent; press releases at /Newsroom/News-Releases",
+    "TX Dallas County District Attorney: press-releases/index.php (Percussion CMS) -> 200, no RSS/Atom link found",
+    "TX Tarrant County Criminal District Attorney: Not fetched; web search shows releases are PDFs listed on yearly pages (news-releases/2026.html), no feed found",
+    "TX Bexar County Criminal District Attorney: CivicPlus RSSFeed.aspx?ModID=1&CID=All-newsflash.xml -> 403 Cloudflare challenge",
+    "TX Montgomery County District Attorney: homepage -> connection failed / Cloudflare challenge",
+    "TX Fort Bend County District Attorney: -> HTTP 403",
+    "TX Collin County District Attorney: -> HTTP 403 (Incapsula)",
+    "TX Williamson County District Attorney: /feed/ -> 403 Cloudflare challenge",
+    "TX Galveston County Criminal District Attorney: press releases page -> HTTP 403 (Akamai Access Denied)",
+    "TX Denton County Criminal District Attorney: /rss.aspx -> 403 Cloudflare challenge",
+    "TX Hidalgo County District Attorney: /feed/ -> connection failed",
+    "OH Franklin County Prosecuting Attorney: homepage -> HTTP 403 (Akamai Access Denied); releases at /Community-Outreach/Newsroom/",
+    "OH Summit County Prosecutor: Drupal; /rss.xml and /news/rss.xml -> 404; no feed link on homepage or /news; releases posted as PDFs under /sites/default/files/assets/press/",
+    "OH Lucas County (county-wide News Flash): RSSFeed.aspx?ModID=1&CID=All-newsflash.xml -> 200 but 1 county news item, not prosecutor content",
+    "WA King County Prosecuting Attorney: PAO homepage and media-resources page fetched (200); no RSS/Atom link found",
+    "WA Pierce County Prosecuting Attorney: /rss.aspx -> 403 Cloudflare challenge",
+    "WA Snohomish County Prosecuting Attorney: /rss.aspx -> 403 Cloudflare challenge",
+    "WA Spokane County Prosecuting Attorney: /1153/Prosecuting-Attorney -> 403 Cloudflare challenge",
+    "WA Clark County Prosecuting Attorney: homepage and /rss.xml -> connection failed (curl status 000), twice",
+    "WA Kitsap County Prosecuting Attorney: -> HTTP 403 (Azure Application Gateway)",
+    "WA Whatcom County Prosecuting Attorney: RSSFeed.aspx newsflash -> 403 Cloudflare challenge",
+    "FL Broward State Attorney feed above is stale as of 2026-12-04 (newest item 2026-09-03); kept in case it resumes",
+    "FL Hillsborough, Broward, Polk, Pinellas sheriffs; TX Harris County Sheriff; OH Cincinnati PD, Cuyahoga County; WA Spokane PD: robots.txt disallows automated access (checked 2026-12-04)",
+    "FL Miami-Dade Sheriff; TX Bexar County Sheriff; WA Snohomish County Sheriff, Everett PD: HTTP 403 Cloudflare (2026-12-04)",
+    "FL Jacksonville SO, Orlando PD, St. Petersburg PD; TX Houston PD, San Antonio PD, Fort Worth PD; OH Columbus PD, Franklin County Sheriff, Akron PD; WA King County Sheriff: no feed found (404 on feed paths, none advertised). Houston, St. Pete, Jacksonville and Spokane publish releases at predictable dated URLs (a scraper could read them, if their terms allow)",
+    "TX El Paso PD: feed paths return HTML, not RSS",
+    "OH Toledo PD: feed is site pages, newest 2026-01; OH Dayton: city News Flash has 1 non-police item; FL Lee County Sheriff: feed works but no crime releases (all 2026-12-04)",
+    "WA Pierce County Sheriff (PCSD Blotter): WordPress blog in maintenance mode on 2026-12-04; re-check https://blog.piercecountywa.gov/pcsdblotter/feed/ later"
+  ]
+}

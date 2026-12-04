@@ -1,0 +1,37 @@
+{
+  "_note": "AI and collection settings. Models and prices can be changed here without code.",
+  "models": {
+    "relevance": "claude-haiku-5-5",
+    "hook": "claude-haiku-5-5",
+    "extract": "claude-sonnet-5-5",
+    "identify": "claude-haiku-5-5"
+  },
+  "effort": { "relevance": "low", "hook": "low", "extract": "medium", "identify": "low" },
+  "max_tokens": { "relevance": 1000, "hook": 1000, "extract": 8000, "identify": 1500 },
+  "features": {
+    "_note": "Set from `npm run check:openlux`. If the gateway rejects a feature with HTTP 400 during a run, the run steps down without it and says so in the log.",
+    "structured_outputs": true,
+    "effort": true,
+    "prompt_caching": true,
+    "batches": false
+  },
+  "concurrency": 3,
+  "default_limit": 50,
+  "confirm_above_items": 100,
+  "serper_max_calls_per_run": 40,
+  "backfill_max_serper_calls": 150,
+  "backfill_max_pages": 3,
+  "recheck_max_serper_calls": 100,
+  "recheck_since_days": 31,
+  "fetch_concurrency": 6,
+  "relevance_max_chars": 12000,
+  "extract_max_chars": 100000,
+  "identify_max_chars": 15000,
+  "estimate_article_chars": 8000,
+  "estimate_output_tokens": { "relevance": 120, "extract": 2500, "hook": 60 },
+  "prices": {
+    "_note": "USD per 1M tokens. OpenLux snapshot 2026-12-02, verify. Cache reads are estimated at 0.1x input and cache writes at 1.25x input.",
+    "claude-haiku-5-5": { "input": 0.0176, "output": 0.0882 },
+    "claude-sonnet-5-5": { "input": 0.1765, "output": 0.8824 }
+  }
+}

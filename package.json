@@ -1,0 +1,53 @@
+{
+  "name": "case-finder",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "pipeline": "tsx --env-file-if-exists=.env scripts/run-pipeline.ts",
+    "check:openlux": "tsx --env-file-if-exists=.env scripts/check-openlux.ts",
+    "calibrate": "tsx --env-file-if-exists=.env scripts/calibrate.ts",
+    "build-calibration-set": "tsx --env-file-if-exists=.env scripts/build-calibration-set.ts",
+    "signal-report": "tsx scripts/signal-report.ts",
+    "db:migrate": "tsx --env-file-if-exists=.env scripts/db-migrate.ts",
+    "db:import": "tsx --env-file-if-exists=.env scripts/db-import.ts",
+    "db:timing": "tsx --env-file-if-exists=.env scripts/db-timing.ts",
+    "query-report": "tsx --env-file-if-exists=.env scripts/query-report.ts",
+    "check-evidence": "tsx --env-file-if-exists=.env scripts/check-evidence.ts",
+    "make-label-sheet": "tsx --env-file-if-exists=.env scripts/make-label-sheet.ts",
+    "label-sheet:xlsx": "tsx scripts/label-sheet-xlsx.ts",
+    "score-labels": "tsx scripts/score-labels.ts",
+    "merge-duplicates": "tsx --env-file-if-exists=.env scripts/merge-duplicates.ts",
+    "check-feeds": "tsx scripts/check-feeds.ts",
+    "check-rules": "tsx --env-file-if-exists=.env scripts/check-rules.ts",
+    "digest": "tsx --env-file-if-exists=.env scripts/digest.ts",
+    "test": "tsx --test \"tests/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "@mozilla/readability": "^0.6.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "linkedom": "^0.18.15",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "robots-parser": "^3.1.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "pg": "^8.23.1",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  }
+}

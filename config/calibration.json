@@ -1,0 +1,10 @@
+{
+  "_note": "How scripts/build-calibration-set.ts picks the calibration videos. Confirm with the boss that this is the reference channel.",
+  "channel_id": "UC5w9XTUkDCmAQ1BKC8tAh-A",
+  "channel_name": "Red Thread Interrogations",
+  "per_group": 50,
+  "min_age_days": 90,
+  "min_minutes": 20,
+  "neighbour_window": 10,
+  "rank_by": "relative"
+}

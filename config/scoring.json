@@ -1,0 +1,34 @@
+{
+  "positive": {
+    "cover_story": 10,
+    "contradicting_evidence": 15,
+    "female_primary_suspect": 15,
+    "partner_or_love_rival": 10,
+    "family_involved": 10,
+    "digital_trail": 10,
+    "affair_or_money_motive": 5,
+    "severe_sentence": 5
+  },
+  "penalties": {
+    "immediate_confession": -25,
+    "caught_at_scene": -25,
+    "child_victim": -25,
+    "spree_or_chase": 0,
+    "very_old_victim": -10,
+    "child_kills_parent": -10,
+    "gore": -10,
+    "already_covered": -20
+  },
+  "experimental": {
+    "interview_played_in_court": { "enabled": false, "points": 5 },
+    "codefendants_blamed_each_other": { "enabled": false, "points": 5 }
+  },
+  "params": {
+    "child_victim_max_age": 12,
+    "very_old_victim_min_age": 85,
+    "severe_sentence_min_years": 20,
+    "already_covered_min_views": 500000
+  },
+  "thresholds": { "shortlist": 60, "review": 30, "digest": 30 },
+  "date_rules": { "interview_after_year": 2012, "sentenced_within_years": 5 }
+}

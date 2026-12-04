@@ -1,0 +1,5 @@
+{
+  "active": ["FL", "TX", "OH", "WA"],
+  "points": { "FL": 5, "TX": 0, "OH": 0, "WA": 0, "NM": 0, "MI": 0 },
+  "_note": "Starting values. FL is about twice as common among top videos; NM and MI cluster at the bottom. Tune later."
+}
