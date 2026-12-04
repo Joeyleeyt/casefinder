@@ -1,4 +1,4 @@
-// Team sign-in: name + shared passcode (src/lib/auth.ts).
+// Team sign-in: the shared passcode only (src/lib/auth.ts).
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { safeNext } from "@/lib/auth";
@@ -17,7 +17,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
       <div className="w-full max-w-sm rounded-xl bg-white p-8 ring-1 ring-stone-200">
         <h1 className="text-lg font-semibold text-stone-900">Case Finder</h1>
         <p className="mt-1 mb-6 text-sm text-stone-500">For the team only. Sign in with the team passcode.</p>
-        <Suspense fallback={<div className="h-56" />}>
+        <Suspense fallback={<div className="h-36" />}>
           <FormWithNext searchParams={searchParams} />
         </Suspense>
       </div>

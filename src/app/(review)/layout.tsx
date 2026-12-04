@@ -25,7 +25,6 @@ async function SignedIn() {
   if (!session) return null;
   return (
     <form action={signOut} className="flex items-center gap-3 text-sm">
-      <span className="text-stone-500">{session.name}</span>
       <button type="submit" className="text-stone-600 hover:text-stone-900 hover:underline">
         Sign out
       </button>

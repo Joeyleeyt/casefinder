@@ -2,7 +2,7 @@
 import { useActionState } from "react";
 import { signIn, type SignInState } from "./actions";
 
-const initial: SignInState = { error: null, name: "" };
+const initial: SignInState = { error: null };
 
 export function LoginForm({ next }: { next: string }) {
   const [state, formAction, pending] = useActionState(signIn, initial);
@@ -13,12 +13,8 @@ export function LoginForm({ next }: { next: string }) {
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="next" value={next} />
       <label className="block text-sm font-medium text-stone-700">
-        Your name
-        <input name="name" defaultValue={state.name} required maxLength={40} autoComplete="name" className={input} />
-      </label>
-      <label className="block text-sm font-medium text-stone-700">
         Team passcode
-        <input name="passcode" type="password" required autoComplete="current-password" autoFocus={!!state.name} className={input} />
+        <input name="passcode" type="password" required autoComplete="current-password" autoFocus className={input} />
       </label>
       {state.error && (
         <p role="alert" className="rounded-lg bg-stone-100 px-3 py-2 text-sm text-stone-800 ring-1 ring-stone-200">

@@ -61,7 +61,7 @@ npm run db:timing             # how long each table takes to read
 
 ## Sign-in
 
-The app asks for a **name and the team passcode** (`APP_PASSCODE` in `.env`, or in the host's settings). Without a valid session, pages redirect to `/login` and API routes answer 401 (`src/proxy.ts`); reviewer actions and the CSV export check the session themselves too. The session is a signed cookie for 30 days; changing the passcode signs everyone out. The name is recorded as the actor in the audit log. If `APP_PASSCODE` is not set, nobody can sign in. This is a stand-in for Supabase Auth (per-person accounts).
+The app asks only for the **team passcode** (`APP_PASSCODE` in `.env`, or in the host's settings). Without a valid session, pages redirect to `/login` and API routes answer 401 (`src/proxy.ts`); reviewer actions and the CSV export check the session themselves too. The session is a signed cookie for 30 days; changing the passcode signs everyone out. Changes are recorded in the audit log as made by "Team" (no per-person names). If `APP_PASSCODE` is not set, nobody can sign in. This is a stand-in for Supabase Auth (per-person accounts).
 
 ## Scheduled jobs (Vercel cron)
 

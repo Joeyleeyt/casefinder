@@ -6,6 +6,8 @@
 
 export const SESSION_COOKIE = "cf_session";
 export const SESSION_DAYS = 30;
+/** Sign-in asks only for the passcode, so the audit log records changes as made by the team. */
+export const TEAM_ACTOR = "Team";
 const VERSION = "v1";
 const enc = new TextEncoder();
 
