@@ -1,4 +1,4 @@
-// Weekly Telegram digest (vercel.json), after the re-check: Ready cases scoring at least
+// Telegram digest, every other Monday after the re-check (vercel.json + cron_min_gap_hours): Ready cases scoring at least
 // thresholds.digest (config/scoring.json) that no earlier digest listed. `?dry=1` builds it without sending.
 import { cronRequest, cronResponse, runJob } from "@/lib/jobs/cron";
 import { prepareDigest, sendDigest } from "@/lib/jobs/digest";

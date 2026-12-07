@@ -24,6 +24,7 @@
   "recheck_max_serper_calls": 100,
   "recheck_since_days": 31,
   "cron_time_budget_seconds": 540,
+  "cron_min_gap_hours": { "collect": 6, "recheck": 240, "digest": 240 },
   "fetch_concurrency": 6,
   "relevance_max_chars": 12000,
   "extract_max_chars": 100000,

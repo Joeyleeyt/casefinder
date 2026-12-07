@@ -1,4 +1,4 @@
-// Weekly re-check (vercel.json): one search per Watchlist case for sentencing or verdict news; new
+// Watchlist re-check, every other Monday (vercel.json + cron_min_gap_hours): one search per Watchlist case for sentencing or verdict news; new
 // items merge into their case, so a sentenced case moves to Ready. Capped by config/ai.json:
 // recheck_max_serper_calls searches, default_limit items to AI, cron_time_budget_seconds.
 import { aiConfig, statesConfig } from "@/lib/config";

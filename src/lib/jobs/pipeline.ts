@@ -100,7 +100,7 @@ export async function runLivePipeline(flags: LiveOptions, log: (line: string) =>
   const now0 = new Date();
   const targets = flags.recheck ? recheckTargets(snapshot, now0).filter((t) => !flags.onlyState || t.state === flags.onlyState) : [];
   if (flags.recheck) {
-    log(`Weekly re-check: ${targets.length} Watchlist case(s) in ${flags.onlyState ?? "all states"}, past ${flags.since} days; Serper cap ${serperCap} searches…`);
+    log(`Watchlist re-check: ${targets.length} Watchlist case(s) in ${flags.onlyState ?? "all states"}, past ${flags.since} days; Serper cap ${serperCap} searches…`);
   } else {
     log(`Collecting for ${flags.states.join(", ")}, past ${flags.since === 1 ? "day" : `${flags.since} days (backfill)`}; Serper cap ${serperCap} searches…`);
   }

@@ -3,7 +3,7 @@
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { escapeHtml, sendTelegram } from "../notify/telegram";
 import { mutateStore, readStore } from "../store";
-import { JOB_FINISHED, JOB_STARTED, lockHolder, recentRun, type JobName } from "./lock";
+import { JOB_FINISHED, JOB_STARTED, SCHEDULE_TIME_ZONE, lockHolder, minGapMs, recentRun, type JobName } from "./lock";
 
 /** CRON_SECRET must be set and at least this long, or every call is refused. */
 export const MIN_SECRET_LENGTH = 16;
@@ -32,8 +32,8 @@ export interface JobReply extends JobOutcome {
 
 const LABEL: Record<JobName, string> = {
   collect: "daily collection",
-  recheck: "weekly re-check",
-  digest: "weekly digest",
+  recheck: "Watchlist re-check",
+  digest: "Telegram digest",
 };
 
 /** Posts a short failure notice to the team chat, if Telegram is set up. Never throws. */
@@ -70,7 +70,7 @@ export async function runJob(
     const now = Date.now();
     if (lockHolder(store.audit_log, job, now)) return "another run of this job is still in progress";
     const last = opts.dry ? null : recentRun(store.audit_log, job, now);
-    if (last) return `it already ran at ${last}`;
+    if (last) return `it last ran at ${last}, less than ${minGapMs(job) / 3_600_000} hours ago (cron_min_gap_hours)`;
     store.audit_log.push({ at: new Date(now).toISOString(), actor: "system", action: JOB_STARTED, detail: { job, token, dry: opts.dry } });
     return null;
   }, "live");
@@ -106,8 +106,7 @@ export async function runJob(
   }
 }
 
-/** Schedules are set in this time zone. Vercel cron only knows UTC, so vercel.json lists each job twice. */
-export const SCHEDULE_TIME_ZONE = "Europe/Amsterdam";
+export { SCHEDULE_TIME_ZONE };
 
 /** The hour (0–23) on the clock in the schedule time zone. */
 export function scheduleHour(now: Date, timeZone = SCHEDULE_TIME_ZONE): number {

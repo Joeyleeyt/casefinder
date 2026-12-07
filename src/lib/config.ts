@@ -39,7 +39,7 @@ const ScoringConfig = z.object({
     severe_sentence_min_years: z.number(),
     already_covered_min_views: z.number(),
   }),
-  // digest: the weekly Telegram digest lists Ready cases scoring at least this.
+  // digest: the Telegram digest (every other Monday) lists Ready cases scoring at least this.
   thresholds: z.object({ shortlist: z.number(), review: z.number(), digest: z.number() }),
   date_rules: z.object({
     interview_after_year: z.number(),
@@ -91,7 +91,7 @@ const AiConfig = z.object({
   backfill_max_serper_calls: z.number().int().min(0),
   /** Max Serper result pages per query and state during a backfill. */
   backfill_max_pages: z.number().int().min(1).max(10),
-  /** Weekly re-check: max Serper searches (one per Watchlist case) and how far back to look. */
+  /** Watchlist re-check (every other Monday): max Serper searches (one per Watchlist case) and how far back to look. */
   recheck_max_serper_calls: z.number().int().min(0),
   recheck_since_days: z.number().int().min(1).max(365),
   /**
@@ -99,6 +99,16 @@ const AiConfig = z.object({
    * the 800-second function limit. Items not reached are left for a later run.
    */
   cron_time_budget_seconds: z.number().int().min(60).max(780),
+  /**
+   * Scheduled runs: a real run of a job is skipped if the same job finished successfully less than this
+   * many hours ago. Re-check and digest are listed every Monday in vercel.json; 240 hours (10 days) makes
+   * them run every other Monday. A failed run does not count, so the next Monday tries again.
+   */
+  cron_min_gap_hours: z.object({
+    collect: z.number().min(0),
+    recheck: z.number().min(0),
+    digest: z.number().min(0),
+  }),
   fetch_concurrency: z.number().int().min(1).max(20),
   relevance_max_chars: z.number().int().min(1000),
   extract_max_chars: z.number().int().min(1000),

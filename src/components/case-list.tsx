@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { PAGE_SIZE, filterAndSort, loadAll, pageWindow, parseListQuery, statesIn, type ListQuery } from "@/lib/data";
+import { SCHEDULE_TIME_ZONE, minGapMs, nextMondayRun } from "@/lib/jobs/lock";
 import { LIST_TITLES } from "@/lib/labels";
 import type { ListName, Status } from "@/lib/types";
 import { FilterBar } from "./filter-bar";
@@ -61,6 +62,7 @@ async function CaseListBody({ list, searchParams }: { list: ListName; searchPara
   }
 
   const hasFilters = ["state", "status", "bucket", "q"].some((k) => current[k]);
+  const nextRecheck = list === "watchlist" ? nextRecheckDate(cases) : "";
 
   return (
     <div className="space-y-4">
@@ -144,7 +146,7 @@ async function CaseListBody({ list, searchParams }: { list: ListName; searchPara
                   </td>
                   {list === "archive" && <td className="px-3 py-4 text-sm text-stone-600">{c.archived_why}</td>}
                   <td className="py-4 pr-5 pl-3 text-sm text-stone-600">
-                    {list === "watchlist" ? nextMonday() : formatDate(c.record.updated_at)}
+                    {list === "watchlist" ? nextRecheck : formatDate(c.record.updated_at)}
                   </td>
                 </RowLink>
               ))}
@@ -213,8 +215,9 @@ function SortTh({
   );
 }
 
-function nextMonday(): string {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() + ((8 - d.getUTCDay()) % 7 || 7));
-  return formatDate(d.toISOString());
+/** The Monday the scheduled re-check will next run: every other Monday (cron_min_gap_hours), counted from the last re-check. */
+function nextRecheckDate(cases: { record: { rechecked_at?: string } }[]): string {
+  let last: string | null = null;
+  for (const c of cases) if (c.record.rechecked_at && (!last || c.record.rechecked_at > last)) last = c.record.rechecked_at;
+  return formatDate(`${nextMondayRun(last, new Date(), minGapMs("recheck"), SCHEDULE_TIME_ZONE)}T12:00:00Z`);
 }

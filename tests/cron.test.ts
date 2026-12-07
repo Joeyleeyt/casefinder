@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { cronAuthorized, cronRequest, scheduleHour } from "../src/lib/jobs/cron";
-import { JOB_FINISHED, JOB_STARTED, STALE_AFTER_MS, lockHolder, recentRun } from "../src/lib/jobs/lock";
+import { JOB_FINISHED, JOB_STARTED, STALE_AFTER_MS, lockHolder, minGapMs, nextMondayRun, recentRun } from "../src/lib/jobs/lock";
 import { TIME_LIMIT_REASON, analyzeItems, type PipelineInput } from "../src/lib/pipeline/run";
 import type { AuditEntry } from "../src/lib/types";
 
@@ -70,7 +70,31 @@ describe("job lock", () => {
     assert.equal(recentRun([finished(0, "a")], "collect", T0 + 7 * 3_600_000), null, "collect gap is 6 hours");
     assert.equal(recentRun([finished(0, "a", false)], "collect", T0 + 1000), null);
     assert.equal(recentRun([finished(0, "a", true, "collect", true)], "collect", T0 + 1000), null);
-    assert.equal(recentRun([finished(0, "a", true, "digest")], "digest", T0 + 2 * 86_400_000), at(0), "digest gap is 3 days");
+    assert.equal(recentRun([finished(0, "a", true, "digest")], "digest", T0 + 2 * 86_400_000), at(0), "digest skipped 2 days later");
+  });
+
+  it("re-check and digest run every other Monday: skipped one week after a run, run two weeks after", () => {
+    for (const job of ["recheck", "digest"] as const) {
+      const done = [finished(0, "a", true, job)];
+      assert.equal(minGapMs(job), 240 * 3_600_000, "config/ai.json cron_min_gap_hours");
+      assert.equal(recentRun(done, job, T0 + 7 * 86_400_000 - 600_000), at(0), `${job}: next Monday is skipped`);
+      assert.equal(recentRun(done, job, T0 + 14 * 86_400_000 - 600_000), null, `${job}: the Monday after runs`);
+      assert.equal(recentRun([finished(0, "a", false, job)], job, T0 + 7 * 86_400_000), null, `${job}: a failed run is retried next Monday`);
+    }
+  });
+
+  it("the Watchlist shows the Monday the re-check will next run", () => {
+    const gap = 240 * 3_600_000;
+    const tz = "Europe/Amsterdam";
+    // Last ran Monday 7 Dec 2026 at 08:10 Amsterdam: not Mon 14 Dec, but Mon 21 Dec.
+    assert.equal(nextMondayRun("2026-12-07T07:10:00Z", new Date("2026-12-07T09:00:00Z"), gap, tz), "2026-12-21");
+    assert.equal(nextMondayRun("2026-12-07T07:10:00Z", new Date("2026-12-15T09:00:00Z"), gap, tz), "2026-12-21");
+    // On the due Monday itself, before or after the run, the answer stays right.
+    assert.equal(nextMondayRun("2026-12-07T07:10:00Z", new Date("2026-12-21T05:00:00Z"), gap, tz), "2026-12-21");
+    assert.equal(nextMondayRun("2026-12-21T06:10:00Z", new Date("2026-12-21T09:00:00Z"), gap, tz), "2027-01-04");
+    // Never ran: the coming Monday. A missed Monday (failed run): the next one.
+    assert.equal(nextMondayRun(null, new Date("2026-12-09T09:00:00Z"), gap, tz), "2026-12-14");
+    assert.equal(nextMondayRun("2026-12-07T07:10:00Z", new Date("2026-12-22T09:00:00Z"), gap, tz), "2026-12-28");
   });
 });
 

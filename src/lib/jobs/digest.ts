@@ -1,4 +1,4 @@
-// Builds and sends the weekly Telegram digest. Used by `npm run digest` and /api/cron/digest.
+// Builds and sends the Telegram digest (every other Monday). Used by `npm run digest` and /api/cron/digest.
 import { scoringConfig } from "../config";
 import { DIGEST_ACTION, digestCases, digestHtml, lastDigestAt } from "../digest";
 import { sendTelegram, splitMessage } from "../notify/telegram";

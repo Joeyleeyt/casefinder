@@ -20,7 +20,7 @@ npm run pipeline -- --limit 10         # full run, at most 10 items sent to AI
 npm run pipeline -- --limit 10 --state FL
 npm run pipeline -- --dry-run --since 30   # one-time backfill preview: past 30 days
 npm run pipeline -- --since 30 --limit 400 --yes
-npm run pipeline -- --recheck --dry-run      # weekly re-check preview: one search per Watchlist case
+npm run pipeline -- --recheck --dry-run      # Watchlist re-check preview: one search per Watchlist case
 npm run pipeline -- --recheck --limit 10
 npm run dev                            # review UI at http://localhost:3000
 ```
@@ -29,7 +29,7 @@ npm run dev                            # review UI at http://localhost:3000
 result pages for searches that fill a page, and its own search cap (`backfill_max_serper_calls`,
 default 150, in `config/ai.json`). Daily runs keep the 40-search cap and run the broad queries first.
 
-`--recheck` is the weekly re-check: instead of the daily queries, it searches
+`--recheck` is the Watchlist re-check (scheduled every other Monday): instead of the daily queries, it searches
 `"<suspect>" (sentenced OR guilty OR plea OR verdict) <state>` once per Watchlist case (every state,
 longest-unchecked first; cap `recheck_max_serper_calls`, window `recheck_since_days`). New articles go
 through the same pipeline and join the case they were searched for when the name matches and the state,
@@ -70,8 +70,8 @@ The app asks only for the **team passcode** (`APP_PASSCODE` in `.env`, or in the
 | Route | When (Amsterdam) | What it does |
 |---|---|---|
 | `/api/cron/collect` | Daily 06:00 | The daily pipeline: search, feeds, AI, merge, hooks |
-| `/api/cron/recheck` | Monday 07:00 | Weekly re-check of every Watchlist case |
-| `/api/cron/digest` | Monday 08:00 | Telegram digest of new Ready cases |
+| `/api/cron/recheck` | Every other Monday 07:00 | Re-check of every Watchlist case |
+| `/api/cron/digest` | Every other Monday 08:00 | Telegram digest of new Ready cases |
 
 Vercel cron only knows UTC, and Amsterdam is UTC+1 in winter and UTC+2 in summer. So each job is listed
 twice in `vercel.json`, at both UTC hours, with `?hour=6` (the Amsterdam hour it should run). The call whose
@@ -82,7 +82,7 @@ change the `?hour=` value and both UTC hours (Amsterdam hour − 1 and − 2). C
 - Each route answers 401 unless the request carries `Authorization: Bearer <CRON_SECRET>`, which Vercel sends when `CRON_SECRET` is set in the project's environment variables. The sign-in proxy does not cover `/api/cron/`.
 - Same caps as a manual run (`config/ai.json`): `default_limit` items to AI, `serper_max_calls_per_run` or `recheck_max_serper_calls` searches. A run stops sending new items to AI after `cron_time_budget_seconds`, so it ends inside Vercel's 800-second limit (Pro plan); items not reached are left for a later run.
 - The spec's separate "process" job existed to hand items to the Batches API, which the AI gateway does not offer, so `collect` does both.
-- Each run writes `job_started` / `job_finished` audit entries. They act as a lock (a second call while one runs is skipped) and skip a duplicate call soon after a successful run (6 hours for collect, 3 days for the weekly jobs).
+- Each run writes `job_started` / `job_finished` audit entries. They act as a lock (a second call while one runs is skipped) and skip a real run that comes too soon after a successful one (`cron_min_gap_hours` in `config/ai.json`: 6 hours for collect, 240 hours for re-check and digest). The re-check and digest are listed every Monday; the 240-hour gap makes every other Monday run, so they run every 2 weeks, counted from the run on 2026-12-07. A failed run does not count, so the next Monday tries again. The Watchlist's "Next re-check" column shows the coming run date.
 - A failed run (an error, or the AI unavailable, e.g. no credit left) posts a short alert to the team's Telegram chat.
 - `npm run cron -- collect|recheck|digest [--dry] [--limit 10] [--url …]` calls a route the way Vercel does, to test it locally (`npm run dev`) or run it by hand. `--dry`: no AI calls and nothing saved (collect/recheck still use Serper searches); the digest is built but not sent.
 
@@ -101,7 +101,7 @@ change the `?hour=` value and both UTC hours (Amsterdam hour − 1 and − 2). C
 | `npm run score-labels` | Agreement between the AI and the filled label sheet (`.xlsx` if present, else `.csv`), per field and overall, with every disagreement |
 | `npm run merge-duplicates -- [--apply]` | Finds stored cases that are the same case (merge rules below) and lists them; `--apply` merges them, logged in the audit log and undoable in the app. Also lists possible duplicates for a person |
 | `npm run check-feeds -- [--candidates file.json]` | Checks every agency feed (or candidate agencies) the way the pipeline reads them: robots.txt, HTTP status, valid RSS, newest item, how many items mention a killing. Writes `out/feed-check-DATE.json`. No AI calls |
-| `npm run digest -- [--send] [--find-chat]` | Weekly Telegram digest: Ready cases scoring at least `thresholds.digest` (config/scoring.json) that no earlier digest listed, each with score, suspect (Accused if not convicted), city and state, then the hook and a link (`APP_URL`). Prints only, unless `--send` (needs `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`; each send is logged as `digest_sent` with the case IDs). `--find-chat` lists the chats the bot has seen, to find the chat ID |
+| `npm run digest -- [--send] [--find-chat]` | Telegram digest (scheduled every other Monday): Ready cases scoring at least `thresholds.digest` (config/scoring.json) that no earlier digest listed, each with score, suspect (Accused if not convicted), city and state, then the hook and a link (`APP_URL`). Prints only, unless `--send` (needs `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`; each send is logged as `digest_sent` with the case IDs). `--find-chat` lists the chats the bot has seen, to find the chat ID |
 | `npm run check-rules` | No article text stored, juvenile/acquitted rules, audit-log coverage |
 | `npx tsx scripts/check-pipeline.ts` | Runs the mock pipeline in memory |
 
@@ -131,7 +131,7 @@ Pipeline log page shows them per run.
 | File | Holds |
 |---|---|
 | `config/scoring.json`, `config/states.json` | Weights, thresholds (Ready/Watchlist cut-offs and the digest cut-off), active states |
-| `config/ai.json` | Models, effort, max tokens, gateway features, prices, Serper call cap, concurrency, the scheduled run's time budget |
+| `config/ai.json` | Models, effort, max tokens, gateway features, prices, Serper call cap, concurrency, the scheduled run's time budget and the minimum gap between scheduled runs |
 | `config/queries.json` | Serper queries (× each active state): `serper_broad` (run first, volume) and `serper_precise` |
 | `config/agencies.json` | Prosecutor and police/sheriff press-release feeds; `_no_feed` lists offices checked without a usable feed |
 | `config/review.json` | Reject reasons and the second-pass checklist |

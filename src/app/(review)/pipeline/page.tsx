@@ -85,7 +85,7 @@ function RunSection({ run }: { run: Run }) {
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stone-100 px-5 py-4">
         <h2 className="font-semibold text-stone-900">
           Run {run.id.replace("run-", "#")}
-          {run.kind === "recheck" ? " · Weekly re-check" : run.kind === "backfill" ? " · Backfill" : ""} · {run.items_in}{" "}
+          {run.kind === "recheck" ? " · Watchlist re-check" : run.kind === "backfill" ? " · Backfill" : ""} · {run.items_in}{" "}
           {run.items_in === 1 ? "item" : "items"}
         </h2>
         <span className="text-sm text-stone-500">{new Date(run.finished_at).toLocaleString("en-US")}</span>

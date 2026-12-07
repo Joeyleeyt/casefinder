@@ -9,7 +9,7 @@ export const LIST_TITLES: Record<ListName, { title: string; blurb: string }> = {
   },
   watchlist: {
     title: "Watchlist",
-    blurb: "Open cases that fit the profile. They are re-checked every week until sentenced.",
+    blurb: "Open cases that fit the profile. They are re-checked every 2 weeks until sentenced.",
   },
   archive: {
     title: "Archive",
